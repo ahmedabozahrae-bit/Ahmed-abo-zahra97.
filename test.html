@@ -1,0 +1,2455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المفكرة التفاعلية الذكية لحفظ مفردات الوحدة | Interactive Vocabulary Trainer</title>
+
+    <!-- Google Fonts: Cairo for Arabic & Poppins for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        papyrus: '#FAF7F2',
+                        sandstone: '#F2ECE1',
+                        lapis: '#1E293B',
+                        lapisLight: '#334155',
+                        royalGold: '#D97706',
+                        amberGlow: '#F59E0B',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom Base & Egyptian Heritage Aesthetic Styles */
+        :root {
+            --bg-papyrus: #FAF7F2;
+            --lapis-navy: #1E293B;
+            --gold-accent: #D97706;
+            --gold-light: #FEF3C7;
+        }
+
+        body {
+            background-color: var(--bg-papyrus);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(217, 119, 6, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(30, 41, 59, 0.05) 0%, transparent 45%);
+            color: var(--lapis-navy);
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.45s ease;
+        }
+
+        /* Top Scroll Progress Indicator */
+        #scroll-progress-bar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 4px;
+            width: 0%;
+            background: linear-gradient(90deg, #F59E0B, #D97706, #FBBF24);
+            z-index: 60;
+            transition: width 0.1s ease-out;
+        }
+
+        /* Subtle Egyptian Geometric Border Pattern */
+        .egyptian-border {
+            background-image: repeating-linear-gradient(
+                90deg,
+                #D97706 0px,
+                #D97706 12px,
+                #1E293B 12px,
+                #1E293B 24px,
+                #F59E0B 24px,
+                #F59E0B 36px
+            );
+            height: 5px;
+        }
+
+        /* JS-Controlled Reveal Animation Classes */
+        .js-reveal {
+            opacity: 0;
+            transform: translateY(28px) scale(0.98);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.3s ease,
+                        border-color 0.3s ease,
+                        filter 0.35s ease;
+            will-change: transform, opacity;
+        }
+
+        .js-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Collapsible Section Body Smooth JS Height Transition */
+        .collapsible-body {
+            overflow: hidden;
+            transition: opacity 0.38s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: max-height, opacity, transform;
+        }
+
+        .collapsible-body.is-collapsed {
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        .collapse-chevron {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .collapse-chevron.rotated {
+            transform: rotate(-90deg);
+        }
+
+        /* Highlighted English Vocabulary Interactive Pill */
+        .vocab-word-en {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            color: #92400E;
+            font-weight: 600;
+            padding: 1px 8px;
+            margin: 1px 2px;
+            border-radius: 8px;
+            border-bottom: 2px solid #D97706;
+            cursor: pointer;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            user-select: none;
+        }
+
+        .vocab-word-en:hover {
+            transform: translateY(-2px) scale(1.04);
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF;
+            box-shadow: 0 6px 14px -2px rgba(217, 119, 6, 0.45);
+        }
+
+        /* Active Speaking Pulse Animation */
+        @keyframes speakingPulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75); }
+            70% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        .speaking-active {
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%) !important;
+            color: #FBBF24 !important;
+            border-bottom-color: #FBBF24 !important;
+            animation: speakingPulse 1.1s infinite;
+            transform: scale(1.06);
+        }
+
+        /* Highlighted Arabic Vocabulary */
+        .vocab-word-ar {
+            background-color: rgba(254, 243, 199, 0.85);
+            color: #92400E;
+            font-weight: 700;
+            padding: 0 6px;
+            border-radius: 6px;
+            border-bottom: 2px solid #F59E0B;
+            transition: all 0.3s ease;
+        }
+
+        /* Quiz Mode Blur Effect */
+        .quiz-blur .vocab-word-en {
+            filter: blur(5px);
+            background: #CBD5E1;
+            color: transparent;
+            border-bottom-color: #94A3B8;
+        }
+
+        .quiz-blur .vocab-word-en:hover,
+        .quiz-blur .vocab-word-en.revealed {
+            filter: blur(0);
+            background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+            color: #92400E;
+            border-bottom-color: #D97706;
+        }
+
+        /* Hide Translation Mode */
+        .hide-arabic .arabic-translation-box {
+            opacity: 0;
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin-top: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .arabic-translation-box {
+            transition: all 0.35s ease;
+            max-height: 240px;
+        }
+
+        /* Spotlight / Article Illumination Mode */
+        body.spotlight-mode-active {
+            background-color: #0F172A;
+            background-image: radial-gradient(circle at 50% 25%, rgba(245, 158, 11, 0.12), transparent 60%);
+        }
+
+        body.spotlight-mode-active .sentence-card {
+            background-color: #1E293B;
+            border-color: rgba(255, 255, 255, 0.08);
+            opacity: 0.42;
+            filter: brightness(0.75);
+        }
+
+        body.spotlight-mode-active .sentence-card .font-english,
+        body.spotlight-mode-active .sentence-card .font-arabic {
+            color: #CBD5E1;
+        }
+
+        body.spotlight-mode-active .sentence-card:hover,
+        body.spotlight-mode-active .sentence-card.spotlight-lit,
+        body.spotlight-mode-active .sentence-card.card-playing {
+            opacity: 1 !important;
+            filter: brightness(1.03) !important;
+            background: radial-gradient(
+                520px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                #FFFDF7 0%,
+                #FEF9EC 45%,
+                #FFFFFF 100%
+            ) !important;
+            border-color: #F59E0B !important;
+            box-shadow: 0 0 35px rgba(245, 158, 11, 0.45), 0 18px 36px -10px rgba(0, 0, 0, 0.6) !important;
+            transform: translateY(-4px) scale(1.01) !important;
+            z-index: 10;
+        }
+
+        body.spotlight-mode-active .sentence-card:hover .font-english,
+        body.spotlight-mode-active .sentence-card.spotlight-lit .font-english,
+        body.spotlight-mode-active .sentence-card.card-playing .font-english {
+            color: #1E293B !important;
+        }
+
+        body.spotlight-mode-active .sentence-card:hover .font-arabic,
+        body.spotlight-mode-active .sentence-card.spotlight-lit .font-arabic,
+        body.spotlight-mode-active .sentence-card.card-playing .font-arabic {
+            color: #334155 !important;
+        }
+
+        /* Interactive Cursor Glow */
+        .sentence-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sentence-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(245, 158, 11, 0.14),
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sentence-card:hover::before {
+            opacity: 1;
+        }
+
+        .sentence-card:hover {
+            border-color: rgba(217, 119, 6, 0.55);
+            box-shadow: 0 14px 30px -8px rgba(217, 119, 6, 0.18);
+        }
+
+        .sentence-card.card-playing {
+            border-color: #D97706;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.3), 0 16px 32px -8px rgba(217, 119, 6, 0.25);
+            background-color: #FFFDF9;
+        }
+
+        /* Soundwave Bars Animation */
+        .sound-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+        }
+
+        .sound-bars span {
+            width: 3px;
+            height: 5px;
+            background-color: currentColor;
+            border-radius: 2px;
+            transition: height 0.2s ease;
+        }
+
+        .is-playing .sound-bars span:nth-child(1) { animation: soundWave 0.6s infinite ease-in-out 0.0s; }
+        .is-playing .sound-bars span:nth-child(2) { animation: soundWave 0.6s infinite ease-in-out 0.15s; }
+        .is-playing .sound-bars span:nth-child(3) { animation: soundWave 0.6s infinite ease-in-out 0.3s; }
+        .is-playing .sound-bars span:nth-child(4) { animation: soundWave 0.6s infinite ease-in-out 0.1s; }
+
+        @keyframes soundWave {
+            0%, 100% { height: 4px; }
+            50% { height: 14px; }
+        }
+
+        /* Floating Word Tooltip */
+        #word-tooltip {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        /* Ultra-Shiny Metallic Gold Rectangular Credit Badge ("المهندس احمد ابو زهره") */
+        #gold-author-badge {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: linear-gradient(
+                125deg,
+                #78350F 0%,
+                #B45309 18%,
+                #F59E0B 36%,
+                #FEF08A 50%,
+                #FBBF24 64%,
+                #B45309 82%,
+                #78350F 100%
+            );
+            background-size: 240% 240%;
+            border: 1.5px solid #FDE68A;
+            box-shadow:
+                0 6px 18px -3px rgba(245, 158, 11, 0.45),
+                inset 0 1px 1px rgba(255, 255, 255, 0.75),
+                inset 0 -1px 2px rgba(120, 53, 15, 0.65);
+            color: #1E1B18;
+            font-weight: 800;
+            font-size: 12px;
+            line-height: 1.25;
+            overflow: hidden;
+            cursor: default;
+            user-select: none;
+            -webkit-user-select: none;
+            will-change: transform, box-shadow, background-position;
+        }
+
+        #gold-author-badge .gold-sheen-bar {
+            position: absolute;
+            top: -35%;
+            bottom: -35%;
+            width: 34%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.35) 35%,
+                rgba(255, 255, 255, 0.92) 50%,
+                rgba(255, 255, 255, 0.35) 65%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-24deg) translate3d(-260%, 0, 0);
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        #gold-author-badge .gold-sparkle-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #FFFFFF 0%, #FEF08A 55%, #D97706 100%);
+            box-shadow: 0 0 8px #FEF08A, 0 0 14px #F59E0B;
+            flex-shrink: 0;
+            will-change: transform, opacity;
+        }
+
+        #gold-author-badge .gold-badge-text {
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+            letter-spacing: 0.1px;
+        }
+
+        /* Floating Draggable Circular Button & Cloud Menu Styles */
+        #floating-fab-btn {
+            position: fixed;
+            width: 58px;
+            height: 58px;
+            border-radius: 9999px;
+            z-index: 80;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: grab;
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 60%, #D97706 140%);
+            border: 2.5px solid #FBBF24;
+            box-shadow: 0 10px 25px -4px rgba(30, 41, 59, 0.55), 0 0 0 4px rgba(245, 158, 11, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            will-change: transform;
+            transition: box-shadow 0.2s ease;
+        }
+
+        #floating-fab-btn:active {
+            cursor: grabbing;
+        }
+
+        .fab-hamburger-box {
+            width: 24px;
+            height: 18px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .fab-line {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background-color: #FFFFFF;
+            border-radius: 9999px;
+            transform-origin: center;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+            will-change: transform, opacity;
+        }
+
+        #floating-fab-btn.is-open #fab-line-1 {
+            transform: translateY(7.5px) rotate(45deg);
+        }
+
+        #floating-fab-btn.is-open #fab-line-2 {
+            opacity: 0;
+            transform: scaleX(0.1);
+        }
+
+        #floating-fab-btn.is-open #fab-line-3 {
+            transform: translateY(-7.5px) rotate(-45deg);
+        }
+
+        /* Cute Fluffy Cloud Popover Container */
+        #cloud-menu-popover {
+            position: fixed;
+            z-index: 75;
+            width: min(350px, calc(100vw - 24px));
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 65%, #FEF6E4 100%);
+            border: 2.5px solid #F59E0B;
+            border-radius: 44px 44px 38px 38px;
+            box-shadow:
+                0 20px 40px -10px rgba(15, 23, 42, 0.32),
+                0 8px 18px -6px rgba(217, 119, 6, 0.22);
+            padding: 18px 16px 16px;
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+            touch-action: manipulation;
+            will-change: transform, opacity;
+        }
+
+        #cloud-menu-popover.is-open {
+            pointer-events: auto;
+        }
+
+        /* Decorative Cloud Top Puffs */
+        .cloud-puff-left,
+        .cloud-puff-center,
+        .cloud-puff-right {
+            position: absolute;
+            background: #FFFFFF;
+            border-top: 2.5px solid #F59E0B;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .cloud-puff-left {
+            width: 68px;
+            height: 44px;
+            top: -16px;
+            left: 34px;
+            border-left: 2px solid #F59E0B;
+        }
+
+        .cloud-puff-center {
+            width: 96px;
+            height: 54px;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .cloud-puff-right {
+            width: 68px;
+            height: 44px;
+            top: -16px;
+            right: 34px;
+            border-right: 2px solid #F59E0B;
+        }
+
+        /* Cloud Floating Trail Bubbles */
+        .cloud-bubble-1,
+        .cloud-bubble-2 {
+            position: absolute;
+            background: #FFFDF8;
+            border: 2px solid #F59E0B;
+            border-radius: 9999px;
+            pointer-events: none;
+            will-change: transform, opacity;
+        }
+
+        .cloud-bubble-1 {
+            width: 16px;
+            height: 16px;
+        }
+
+        .cloud-bubble-2 {
+            width: 10px;
+            height: 10px;
+        }
+
+        .cloud-item-btn {
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            will-change: transform, opacity;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Reading Scroll Progress Bar -->
+    <div id="scroll-progress-bar"></div>
+
+    <!-- Top Egyptian Decorative Border -->
+    <div class="egyptian-border w-full"></div>
+
+    <!-- Floating Word Tooltip -->
+    <div id="word-tooltip" class="opacity-0 scale-95 bg-lapis text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-amber-400/50 text-center min-w-[155px]">
+        <div id="tooltip-en" class="font-english text-amber-300 font-bold text-sm tracking-wide"></div>
+        <div id="tooltip-pos" class="font-english text-slate-300 text-xs mb-1"></div>
+        <div id="tooltip-ar" class="font-arabic text-white font-bold text-base"></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-banner" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-lapis text-white px-5 py-3 rounded-2xl shadow-xl border border-amber-500/40 flex items-center gap-3 opacity-0 pointer-events-none transition-all duration-300 translate-y-4 max-w-md w-[90%] sm:w-auto">
+        <span id="toast-icon" class="text-amber-400 text-xl shrink-0">✨</span>
+        <span id="toast-message" class="text-xs sm:text-sm font-semibold"></span>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-lapis text-white shadow-lg relative overflow-hidden">
+        <!-- Subtle Background Pyramid SVG Accent -->
+        <svg class="absolute left-4 bottom-0 w-48 h-48 text-white/5 pointer-events-none" viewBox="0 0 200 200" fill="currentColor">
+            <polygon points="100,20 190,180 10,180" />
+            <polygon points="145,60 200,180 90,180" opacity="0.6" />
+        </svg>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold">
+                            <span>🏛️</span>
+                            <span id="header-badge-text">مذكرة تفاعلية ناطقة • 46 كلمة أساسية</span>
+                        </div>
+
+                        <!-- Ultra-Shiny Metallic Gold Rectangular Credit Badge -->
+                        <div id="gold-author-badge" aria-label="المهندس احمد ابو زهره">
+                            <span id="gold-sheen-bar" class="gold-sheen-bar" aria-hidden="true"></span>
+                            <span id="gold-sparkle-dot" class="gold-sparkle-dot" aria-hidden="true"></span>
+                            <span class="gold-badge-text">المهندس احمد ابو زهره</span>
+                        </div>
+                    </div>
+
+                    <!-- Editable Article Title -->
+                    <div class="editable-title-wrapper flex flex-wrap items-center gap-2.5 group">
+                        <h1
+                            id="header-main-title"
+                            onclick="startEditingTitle()"
+                            title="اضغط لتعديل عنوان المقال"
+                            class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white cursor-pointer hover:text-amber-300 transition-colors border-b-2 border-transparent hover:border-amber-400/60 pb-0.5"
+                        >
+                            المفكرة التفاعلية الذكية لحفظ مفردات الوحدة
+                        </h1>
+
+                        <!-- Inline Title Editor Input -->
+                        <div id="title-edit-box" class="hidden items-center gap-2 w-full max-w-xl">
+                            <input
+                                type="text"
+                                id="title-edit-input"
+                                placeholder="اكتب اسم المقال الجديد..."
+                                class="flex-1 bg-slate-800 text-white border-2 border-amber-400 rounded-xl px-3.5 py-1.5 text-lg sm:text-xl font-bold outline-none focus:ring-4 focus:ring-amber-400/25"
+                            >
+                            <button type="button" onclick="saveEditedTitle()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition cursor-pointer">
+                                حفظ ✓
+                            </button>
+                            <button type="button" onclick="cancelEditingTitle()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl transition cursor-pointer">
+                                إلغاء
+                            </button>
+                        </div>
+
+                        <button type="button" id="edit-title-trigger-btn" onclick="startEditingTitle()" class="inline-flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 text-xs font-bold px-2.5 py-1 rounded-lg transition cursor-pointer" title="تغيير اسم المقال">
+                            <span>✏️</span>
+                            <span>تغيير الاسم</span>
+                        </button>
+                    </div>
+
+                    <p class="text-slate-300 text-xs sm:text-sm">
+                        اضغط على <span class="text-amber-300 font-bold underline decoration-wavy">أي كلمة صفراء</span> لسماع نطقها ومعناها، أو فعّل <strong>الإضاءة التفاعلية</strong> للتركيز، واستخدم <strong>وضع الاختبار</strong> لمراجعة حفظك.
+                    </p>
+                </div>
+
+                <!-- Memorization Progress Pill -->
+                <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 min-w-[235px] shadow-inner shrink-0">
+                    <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+                        <span class="text-slate-300">تقدم الحفظ</span>
+                        <span id="progress-text" class="text-amber-400 font-english">0 / 46 Memorized</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-gradient-to-l from-amber-400 to-amber-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-subtext" class="text-[11px] text-slate-400 mt-1.5">حدد الكلمات التي حفظتها من البنك بالأسفل</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Draggable Floating Circular Hamburger Button -->
+    <button
+        type="button"
+        id="floating-fab-btn"
+        aria-label="قائمة أدوات التحكم السريعة"
+        aria-expanded="false"
+        title="اسحب لتحريك الزر أو اضغط لفتح سحابة الأدوات"
+    >
+        <span class="fab-hamburger-box" aria-hidden="true">
+            <span id="fab-line-1" class="fab-line"></span>
+            <span id="fab-line-2" class="fab-line"></span>
+            <span id="fab-line-3" class="fab-line"></span>
+        </span>
+    </button>
+
+    <!-- Cute Cloud-Shaped Popover Menu -->
+    <div id="cloud-menu-popover" role="dialog" aria-label="سحابة التحكم التفاعلية">
+        <!-- Decorative Cloud Puffs -->
+        <span class="cloud-puff-left" aria-hidden="true"></span>
+        <span class="cloud-puff-center" aria-hidden="true"></span>
+        <span class="cloud-puff-right" aria-hidden="true"></span>
+
+        <!-- Thought-Cloud Trail Bubbles -->
+        <span id="cloud-bubble-1" class="cloud-bubble-1" aria-hidden="true"></span>
+        <span id="cloud-bubble-2" class="cloud-bubble-2" aria-hidden="true"></span>
+
+        <div class="flex items-center justify-between px-2 pb-2.5 mb-2.5 border-b border-amber-200/80">
+            <span class="text-xs font-extrabold text-lapis flex items-center gap-1.5">
+                <span>☁️</span>
+                <span>سحابة التحكم السريعة</span>
+            </span>
+            <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                اسحب الدائرة لأي مكان
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+            <!-- 1. Play All Essay -->
+            <button type="button" id="play-all-btn" onclick="togglePlayAllEssay()" class="cloud-item-btn w-full inline-flex items-center justify-center gap-2 bg-royalGold hover:bg-amber-700 active:scale-95 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-md transition-colors cursor-pointer">
+                <svg id="play-all-icon" class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <span id="play-all-label">استماع للمقال بالكامل</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+                <!-- 2. Speech Rate -->
+                <button type="button" id="speed-toggle-btn" onclick="toggleSpeechRate()" class="cloud-item-btn inline-flex items-center justify-center gap-1.5 bg-white hover:bg-amber-50 text-lapis border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-2xl shadow-sm transition-colors cursor-pointer" title="تغيير سرعة النطق">
+                    <span>🐢 / 🐇</span>
+                    <span id="speed-label" class="font-english font-bold text-royalGold">1.0x</span>
+                </button>
+
+                <!-- 3. Audio Engine -->
+                <button type="button" id="engine-toggle-btn" onclick="cycleAudioEngineAndTest()" class="cloud-item-btn inline-flex items-center justify-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs px-3 py-2.5 rounded-2xl shadow-sm transition-colors cursor-pointer" title="اختبار الصوت وتبديل محرك النطق">
+                    <span>🔊</span>
+                    <span id="engine-label" class="truncate">الصوت: تلقائي ذكي</span>
+                </button>
+            </div>
+
+            <!-- 4. Spotlight Mode -->
+            <button type="button" id="toggle-spotlight-btn" onclick="toggleSpotlightMode()" class="cloud-item-btn w-full inline-flex items-center justify-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-400 font-bold text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl shadow-sm transition-colors cursor-pointer" title="تفعيل وضع التركيز الضوئي لإضاءة الجملة المقروءة وتعتيم المحيط">
+                <span>🔦</span>
+                <span id="spotlight-toggle-label">إضاءة المقال (التركيز)</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+                <!-- 5. Toggle Arabic Translation -->
+                <button type="button" id="toggle-arabic-btn" onclick="toggleArabicVisibility()" class="cloud-item-btn inline-flex items-center justify-center gap-1.5 bg-white hover:bg-slate-100 text-lapis border border-slate-300 font-semibold text-xs px-3 py-2.5 rounded-2xl shadow-sm transition-colors cursor-pointer">
+                    <span id="arabic-eye-icon">👁️</span>
+                    <span id="arabic-toggle-label">إخفاء الترجمة</span>
+                </button>
+
+                <!-- 6. Quiz Mode -->
+                <button type="button" id="toggle-quiz-btn" onclick="toggleQuizMode()" class="cloud-item-btn inline-flex items-center justify-center gap-1.5 bg-lapis hover:bg-slate-800 text-amber-300 border border-lapis font-semibold text-xs px-3 py-2.5 rounded-2xl shadow-sm transition-colors cursor-pointer">
+                    <span>🧠</span>
+                    <span id="quiz-toggle-label">وضع الاختبار (تعتيم)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main id="main-container" class="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-8">
+
+        <!-- Collapsible & Editable Sentence Cards Section -->
+        <section id="sentences-section" aria-label="جمل المقال التفاعلية" class="bg-white/75 rounded-3xl p-4 sm:p-6 border border-amber-900/10 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
+                    <button
+                        type="button"
+                        id="sentences-collapse-btn"
+                        onclick="toggleSentencesCollapse()"
+                        title="طي أو فتح خانة الجمل"
+                        aria-expanded="true"
+                        class="w-9 h-9 rounded-xl bg-sandstone hover:bg-amber-100 text-lapis border border-amber-900/15 flex items-center justify-center shadow-sm transition-all cursor-pointer shrink-0"
+                    >
+                        <span id="sentences-chevron" class="collapse-chevron text-royalGold font-extrabold text-base">▾</span>
+                    </button>
+
+                    <h2 id="sentences-heading-wrapper" class="text-lg sm:text-xl font-extrabold text-lapis flex items-center gap-2 transition-colors">
+                        <span class="w-2.5 h-7 bg-royalGold rounded-full inline-block"></span>
+                        <span
+                            id="sentences-section-title"
+                            onclick="startEditingSectionName()"
+                            title="اضغط لتعديل اسم الخانة"
+                            class="cursor-pointer hover:text-royalGold transition-colors border-b-2 border-transparent hover:border-amber-400/60"
+                        >جمل المقال التفاعلية (6 جمل)</span>
+                    </h2>
+
+                    <!-- Inline Section Name Editor -->
+                    <div id="section-name-edit-box" class="hidden items-center gap-1.5 flex-1 max-w-md">
+                        <input
+                            type="text"
+                            id="section-name-edit-input"
+                            placeholder="اكتب اسم الخانة الجديد..."
+                            class="flex-1 bg-white text-lapis border-2 border-amber-400 rounded-xl px-3 py-1 text-sm sm:text-base font-bold outline-none focus:ring-4 focus:ring-amber-400/20"
+                        >
+                        <button type="button" onclick="saveEditedSectionName()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition cursor-pointer">
+                            حفظ ✓
+                        </button>
+                        <button type="button" onclick="cancelEditingSectionName()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs px-2.5 py-1.5 rounded-xl transition cursor-pointer">
+                            إلغاء
+                        </button>
+                    </div>
+
+                    <button type="button" id="edit-section-name-btn" onclick="startEditingSectionName()" class="inline-flex items-center gap-1 bg-amber-100/80 hover:bg-amber-200/80 text-amber-900 border border-amber-300/80 text-xs font-bold px-2.5 py-1 rounded-lg transition cursor-pointer" title="تعديل اسم الخانة">
+                        <span>✏️</span>
+                        <span>تعديل الاسم</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-600 bg-sandstone px-3 py-1 rounded-full font-semibold">
+                        مرر الفأرة أو اضغط على البطاقة لإضاءتها، وانقر على الكلمة لنطقها 🔦🔊
+                    </span>
+                    <button type="button" id="sentences-toggle-text-btn" onclick="toggleSentencesCollapse()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-lapis hover:bg-slate-800 text-amber-300 transition cursor-pointer">
+                        طي الخانة ▲
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Body Wrapper -->
+            <div id="sentences-collapsible-body" class="collapsible-body mt-4" style="max-height: none; opacity: 1;">
+                <div id="sentences-container" class="space-y-4 pt-1">
+                    <!-- Sentence Cards dynamically injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Vocabulary Bank -->
+        <section aria-label="بنك المفردات التفاعلي" class="pt-2 js-reveal">
+            <div class="bg-white rounded-3xl shadow-md border border-amber-900/10 p-5 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-lapis flex items-center gap-2">
+                            <span>📚</span>
+                            <span id="bank-section-title">بنك المفردات الكامل (46 كلمة)</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            استمع لنطق كل كلمة وتابع حفظك بوضع علامة (✓) بجانب الكلمات التي أتقنتها.
+                        </p>
+                    </div>
+
+                    <!-- Filter Tabs & Search -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="vocab-search" oninput="filterVocabBank()" placeholder="ابحث عن كلمة..." class="text-xs sm:text-sm bg-papyrus border border-slate-300 rounded-xl px-3.5 py-2 focus:outline-none focus:border-royalGold w-40 sm:w-48">
+                        <select id="vocab-filter" onchange="filterVocabBank()" class="text-xs sm:text-sm bg-papyrus border border-slate-300 rounded-xl px-3 py-2 font-semibold text-lapis focus:outline-none focus:border-royalGold cursor-pointer">
+                            <option value="all" id="filter-opt-all">الكل (46)</option>
+                            <option value="unmemorized">غير محفوظة</option>
+                            <option value="memorized">تم حفظها ✓</option>
+                            <option value="n">أسماء (n)</option>
+                            <option value="v">أفعال (v)</option>
+                            <option value="adj">صفات (adj)</option>
+                            <option value="adv">أحوال (adv)</option>
+                            <option value="prep">حروف جر (prep)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vocabulary Cards Grid -->
+                <div id="vocab-bank-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Vocabulary items injected dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-lapis text-slate-300 text-center py-5 mt-12 border-t-4 border-royalGold">
+        <p class="text-xs sm:text-sm">
+            المفكرة التفاعلية الذكية لحفظ مفردات الوحدة • طي وفتح بأنيميشن JS وتعديل الأسماء وإضاءة تفاعلية 🌟
+        </p>
+    </footer>
+
+    <!-- Celebratory Modal when all words are memorized -->
+    <div id="celebration-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-2 border-amber-400 transform transition-all scale-100">
+            <div class="text-5xl mb-3">🏆🎉</div>
+            <h3 class="text-2xl font-extrabold text-lapis mb-2">أحسنت! إنجاز رائع</h3>
+            <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                لقد أتممت حفظ ومراجعة جميع الكلمات بنجاح! جرب الآن تفعيل <strong>"وضع الاختبار"</strong> للتأكد من تذكرك لكل كلمة داخل السياق.
+            </p>
+            <button type="button" onclick="closeCelebrationModal()" class="w-full bg-royalGold hover:bg-amber-700 text-white font-bold py-3 rounded-xl shadow-md transition-all cursor-pointer">
+                ممتاز، استمر في المراجعة
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. REFERENCE DATA (46 WORDS & 6 STRUCTURED SENTENCES)
+        // =========================================================================
+        const DEFAULT_TITLE = "المفكرة التفاعلية الذكية لحفظ مفردات الوحدة";
+
+        const DEFAULT_VOCAB_LIST = [
+            { id: "confusion", word: "confusion", pos: "n", ar: "التباس - ارتباك" },
+            { id: "generosity", word: "generosity", pos: "n", ar: "كرم" },
+            { id: "leftover", word: "leftover", pos: "n", ar: "طعام متبقٍ" },
+            { id: "storage", word: "storage", pos: "n", ar: "تخزين" },
+            { id: "recommendation", word: "recommendation", pos: "n", ar: "توصية - اقتراح" },
+            { id: "reduce", word: "reduce", pos: "v", ar: "يقلل - يخفض" },
+            { id: "significantly", word: "significantly", pos: "adv", ar: "بشكل ملحوظ" },
+            { id: "address", word: "address", pos: "v", ar: "يعالج - يخاطب" },
+            { id: "amount", word: "amount", pos: "n", ar: "كمية" },
+            { id: "awareness", word: "awareness", pos: "n", ar: "وعي" },
+            { id: "best-before date", word: "best-before date", pos: "n", ar: "تاريخ الأفضلية في الاستهلاك" },
+            { id: "cause", word: "cause", pos: "n", ar: "سبب" },
+            { id: "common", word: "common", pos: "adj", ar: "شائع" },
+            { id: "consumer", word: "consumer", pos: "n", ar: "مستهلك" },
+            { id: "consumer survey", word: "consumer survey", pos: "n", ar: "استبيان المستهلكين" },
+            { id: "discard", word: "discard", pos: "v", ar: "يتخلص من - يستبعد" },
+            { id: "dry storage", word: "dry storage", pos: "n", ar: "تخزين جاف" },
+            { id: "finding", word: "finding", pos: "n", ar: "نتيجة بحث" },
+            { id: "waste", word: "waste", pos: "n", ar: "هدر - فضلات" },
+            { id: "fresh", word: "fresh", pos: "adj", ar: "طازج" },
+            { id: "go bad", word: "go bad", pos: "v", ar: "يفسد" },
+            { id: "greenhouse gas", word: "greenhouse gas", pos: "n", ar: "غاز احتباس حراري" },
+            { id: "habit", word: "habit", pos: "n", ar: "عادة" },
+            { id: "incorrectly", word: "incorrectly", pos: "adv", ar: "بشكل خاطئ" },
+            { id: "increase", word: "increase", pos: "v", ar: "يزيد" },
+            { id: "issue", word: "issue", pos: "n", ar: "مشكلة - قضية" },
+            { id: "label", word: "label", pos: "n", ar: "ملصق - بطاقة بيانات" },
+            { id: "local", word: "local", pos: "adj", ar: "محلي" },
+            { id: "misunderstand", word: "misunderstand - misunderstood", pos: "v", ar: "يسيء الفهم" },
+            { id: "offer", word: "offer", pos: "v", ar: "يعرض - يقدم عرضاً" },
+            { id: "package", word: "package", pos: "n", ar: "عبوة - غلاف" },
+            { id: "poorly", word: "poorly", pos: "adv", ar: "بشكل سيئ" },
+            { id: "propose", word: "propose", pos: "v", ar: "يقترح" },
+            { id: "purchase", word: "purchase", pos: "v", ar: "يشتري" },
+            { id: "quality", word: "quality", pos: "n", ar: "جودة" },
+            { id: "reception", word: "reception", pos: "n", ar: "استقبال - رد فعل" },
+            { id: "refrigerator", word: "refrigerator", pos: "n", ar: "ثلاجة" },
+            { id: "require", word: "require", pos: "v", ar: "يتطلب" },
+            { id: "serious", word: "serious", pos: "adj", ar: "خطير - جاد" },
+            { id: "sign", word: "sign", pos: "n", ar: "علامة" },
+            { id: "study", word: "study", pos: "n", ar: "دراسة" },
+            { id: "survey", word: "survey", pos: "n", ar: "استبيان" },
+            { id: "throw away", word: "throw (threw - thrown) away", pos: "v", ar: "يرمي - يتخلص من" },
+            { id: "unsafe", word: "unsafe", pos: "adj", ar: "غير آمن" },
+            { id: "use-by date", word: "use-by date", pos: "n", ar: "تاريخ انتهاء الصلاحية" },
+            { id: "within", word: "within", pos: "prep", ar: "خلال" }
+        ];
+
+        const DEFAULT_SENTENCES_DATA = [
+            {
+                num: 1,
+                enTemplate: "A {{local|local}} {{study|study}} and {{consumer survey|consumer survey}} {{finding|finding}} show that {{common|common}} {{confusion|confusion}} over every {{package|package}} {{label|label}} is a {{serious|serious}} {{cause|cause}} of food {{waste|waste}}.",
+                arTemplate: "١. تُظهر [[نتيجة بحث]] في [[دراسة]] و[[استبيان للمستهلكين]] [[محلي]] أن [[الالتباس]] [[الشائع]] حول كل [[ملصق]] [[عبوة]] هو [[سبب]] [[خطير]] لـ [[هدر]] الطعام.",
+                plainEn: "A local study and consumer survey finding show that common confusion over every package label is a serious cause of food waste."
+            },
+            {
+                num: 2,
+                enTemplate: "Every {{consumer|consumer}} often {{misunderstand|misunderstood}} the {{best-before date|best-before date}}, which measures {{quality|quality}}, and the {{use-by date|use-by date}}, which warns when food becomes {{unsafe|unsafe}}.",
+                arTemplate: "٢. غالباً ما [[أساء الفهم]] كل [[مستهلك]] لـ [[تاريخ الأفضلية في الاستهلاك]] الذي يقيس [[الجودة]]، و[[تاريخ انتهاء الصلاحية]] الذي يحذر عندما يصبح الطعام [[غير آمن]].",
+                plainEn: "Every consumer often misunderstood the best-before date, which measures quality, and the use-by date, which warns when food becomes unsafe."
+            },
+            {
+                num: 3,
+                enTemplate: "Because of {{poorly|poorly}} managed {{storage|storage}}, people {{incorrectly|incorrectly}} {{discard|discard}} {{fresh|fresh}} items or {{throw away|throw away}} a huge {{amount|amount}} of {{leftover|leftover}} meals.",
+                arTemplate: "٣. وبسبب [[التخزين]] المُدار [[بشكل سيئ]]، [[يتخلص]] الناس [[بشكل خاطئ]] من العناصر [[الطازجة]] أو [[يرمون]] [[كمية]] ضخمة من الوجبات [[المتبقية]].",
+                plainEn: "Because of poorly managed storage, people incorrectly discard fresh items or throw away a huge amount of leftover meals."
+            },
+            {
+                num: 4,
+                enTemplate: "This bad {{habit|habit}} can {{increase|increase}} {{greenhouse gas|greenhouse gas}} emissions, so experts {{address|address}} this {{issue|issue}} and {{propose|propose}} a clear {{recommendation|recommendation}} to raise {{awareness|awareness}}.",
+                arTemplate: "٤. هذه [[العادة]] السيئة يمكن أن [[تزيد]] انبعاثات [[غازات الاحتباس الحراري]]، لذا [[يعالج]] الخبراء هذه [[المشكلة]] و[[يقترحون]] [[توصية]] واضحة لرفع [[الوعي]].",
+                plainEn: "This bad habit can increase greenhouse gas emissions, so experts address this issue and propose a clear recommendation to raise awareness."
+            },
+            {
+                num: 5,
+                enTemplate: "Proper {{dry storage|dry storage}} or a cold {{refrigerator|refrigerator}} will {{require|require}} checking any {{sign|sign}} before items {{go bad|go bad}}, while markets {{offer|offer}} smaller portions when you {{purchase|purchase}} food.",
+                arTemplate: "٥. إن [[التخزين الجاف]] السليم أو [[الثلاجة]] الباردة [[يتطلب]] فحص أي [[علامة]] قبل أن [[تفسد]] الأطعمة، بينما [[تعرض]] الأسواق حصصاً أصغر عندما [[تشتري]] الطعام.",
+                plainEn: "Proper dry storage or a cold refrigerator will require checking any sign before items go bad, while markets offer smaller portions when you purchase food."
+            },
+            {
+                num: 6,
+                enTemplate: "Sharing extra meals with {{generosity|generosity}} {{within|within}} the community receives a warm {{reception|reception}} and helps {{reduce|reduce}} waste {{significantly|significantly}}.",
+                arTemplate: "٦. إن مشاركة الوجبات الإضافية بـ [[كرم]] [[خلال]] المجتمع تلقى [[استقبالاً]] حاراً وتساعد على [[تقليل]] الهدر [[بشكل ملحوظ]].",
+                plainEn: "Sharing extra meals with generosity within the community receives a warm reception and helps reduce waste significantly."
+            }
+        ];
+
+        // =========================================================================
+        // 2. ACTIVE STATE CONFIGURATION
+        // =========================================================================
+        let activeVocabList = [...DEFAULT_VOCAB_LIST];
+        let activeSentencesData = [...DEFAULT_SENTENCES_DATA];
+        let currentStorageKey = "food_waste_vocab_memorized_v1";
+        let currentTitleStorageKey = "food_waste_vocab_title_v1";
+        let currentSectionNameKey = "food_waste_vocab_section_name_v1";
+
+        let speechRate = 1.0;
+        let isArabicHidden = false;
+        let isQuizMode = false;
+        let isSpotlightMode = false;
+        let isSentencesCollapsed = false;
+        let isPlayingAll = false;
+        let currentPlayAllIndex = 0;
+        let preferredEnglishVoice = null;
+        let memorizedSet = new Set();
+
+        let audioEngineMode = 'auto';
+        let activeCloudAudio = null;
+        let speechWatchdogTimer = null;
+        let speechPlaybackId = 0;
+        window.__currentUtterance = null;
+
+        // =========================================================================
+        // 3. EDITABLE ARTICLE TITLE & EDITABLE SENTENCES SECTION NAME
+        // =========================================================================
+        function loadSavedTitle(fallbackTitle = DEFAULT_TITLE) {
+            const titleEl = document.getElementById('header-main-title');
+            try {
+                const saved = localStorage.getItem(currentTitleStorageKey);
+                if (saved && saved.trim().length > 0) {
+                    titleEl.textContent = saved.trim();
+                    document.title = `${saved.trim()} | المفكرة التفاعلية`;
+                    return;
+                }
+            } catch (e) {}
+            titleEl.textContent = fallbackTitle;
+            document.title = `${fallbackTitle} | المفكرة التفاعلية`;
+        }
+
+        function startEditingTitle() {
+            const titleEl = document.getElementById('header-main-title');
+            const editBox = document.getElementById('title-edit-box');
+            const editBtn = document.getElementById('edit-title-trigger-btn');
+            const input = document.getElementById('title-edit-input');
+
+            input.value = titleEl.textContent.trim();
+            titleEl.classList.add('hidden');
+            editBtn.classList.add('hidden');
+            editBox.classList.remove('hidden');
+            editBox.classList.add('flex');
+            input.focus();
+            input.select();
+        }
+
+        function saveEditedTitle() {
+            const titleEl = document.getElementById('header-main-title');
+            const editBox = document.getElementById('title-edit-box');
+            const editBtn = document.getElementById('edit-title-trigger-btn');
+            const input = document.getElementById('title-edit-input');
+
+            const newTitle = input.value.trim();
+            if (newTitle.length > 0) {
+                titleEl.textContent = newTitle;
+                document.title = `${newTitle} | المفكرة التفاعلية`;
+                try {
+                    localStorage.setItem(currentTitleStorageKey, newTitle);
+                } catch (e) {}
+                showToast(`تم تغيير اسم المقال إلى: "${newTitle}"`);
+            }
+
+            editBox.classList.add('hidden');
+            editBox.classList.remove('flex');
+            titleEl.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+        }
+
+        function cancelEditingTitle() {
+            const titleEl = document.getElementById('header-main-title');
+            const editBox = document.getElementById('title-edit-box');
+            const editBtn = document.getElementById('edit-title-trigger-btn');
+
+            editBox.classList.add('hidden');
+            editBox.classList.remove('flex');
+            titleEl.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+        }
+
+        document.getElementById('title-edit-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEditedTitle();
+            } else if (e.key === 'Escape') {
+                cancelEditingTitle();
+            }
+        });
+
+        function getDefaultSentencesSectionName() {
+            return `جمل المقال التفاعلية (${activeSentencesData.length} جمل)`;
+        }
+
+        function loadSavedSectionName(fallbackName = null) {
+            const actualFallback = fallbackName || getDefaultSentencesSectionName();
+            const labelEl = document.getElementById('sentences-section-title');
+            try {
+                const saved = localStorage.getItem(currentSectionNameKey);
+                if (saved && saved.trim().length > 0) {
+                    labelEl.textContent = saved.trim();
+                    return;
+                }
+            } catch (e) {}
+            labelEl.textContent = actualFallback;
+        }
+
+        function startEditingSectionName() {
+            const labelEl = document.getElementById('sentences-section-title');
+            const editBox = document.getElementById('section-name-edit-box');
+            const editBtn = document.getElementById('edit-section-name-btn');
+            const input = document.getElementById('section-name-edit-input');
+
+            input.value = labelEl.textContent.trim();
+            labelEl.classList.add('hidden');
+            editBtn.classList.add('hidden');
+            editBox.classList.remove('hidden');
+            editBox.classList.add('flex');
+            input.focus();
+            input.select();
+        }
+
+        function saveEditedSectionName() {
+            const labelEl = document.getElementById('sentences-section-title');
+            const editBox = document.getElementById('section-name-edit-box');
+            const editBtn = document.getElementById('edit-section-name-btn');
+            const input = document.getElementById('section-name-edit-input');
+
+            const newName = input.value.trim();
+            if (newName.length > 0) {
+                labelEl.textContent = newName;
+                try {
+                    localStorage.setItem(currentSectionNameKey, newName);
+                } catch (e) {}
+                showToast(`تم تغيير اسم الخانة إلى: "${newName}"`);
+            }
+
+            editBox.classList.add('hidden');
+            editBox.classList.remove('flex');
+            labelEl.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+            refreshCollapsibleHeight();
+        }
+
+        function cancelEditingSectionName() {
+            const labelEl = document.getElementById('sentences-section-title');
+            const editBox = document.getElementById('section-name-edit-box');
+            const editBtn = document.getElementById('edit-section-name-btn');
+
+            editBox.classList.add('hidden');
+            editBox.classList.remove('flex');
+            labelEl.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+        }
+
+        document.getElementById('section-name-edit-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveEditedSectionName();
+            } else if (e.key === 'Escape') {
+                cancelEditingSectionName();
+            }
+        });
+
+        // =========================================================================
+        // 4. JAVASCRIPT COLLAPSIBLE ANIMATION, SCROLL REVEAL & SPOTLIGHT
+        // =========================================================================
+        let revealObserver = null;
+        let collapseAnimFrame = null;
+
+        function animateElementHeight(el, targetHeight, onComplete) {
+            if (collapseAnimFrame) cancelAnimationFrame(collapseAnimFrame);
+
+            const startHeight = el.getBoundingClientRect().height;
+            const duration = 420;
+            const startTime = performance.now();
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutCubic(progress);
+                const currentHeight = startHeight + (targetHeight - startHeight) * eased;
+
+                el.style.maxHeight = `${Math.max(0, currentHeight)}px`;
+
+                if (progress < 1) {
+                    collapseAnimFrame = requestAnimationFrame(step);
+                } else {
+                    collapseAnimFrame = null;
+                    if (onComplete) onComplete();
+                }
+            }
+
+            collapseAnimFrame = requestAnimationFrame(step);
+        }
+
+        function toggleSentencesCollapse(forceState = null) {
+            const nextState = typeof forceState === 'boolean' ? forceState : !isSentencesCollapsed;
+            isSentencesCollapsed = nextState;
+
+            const bodyEl = document.getElementById('sentences-collapsible-body');
+            const chevronEl = document.getElementById('sentences-chevron');
+            const btnEl = document.getElementById('sentences-collapse-btn');
+            const textBtnEl = document.getElementById('sentences-toggle-text-btn');
+
+            if (isSentencesCollapsed) {
+                if (isPlayingAll) stopPlayAllEssay();
+                btnEl.setAttribute('aria-expanded', 'false');
+                chevronEl.classList.add('rotated');
+                textBtnEl.textContent = 'فتح الخانة ▼';
+
+                const currentH = bodyEl.scrollHeight;
+                bodyEl.style.maxHeight = `${currentH}px`;
+                bodyEl.style.opacity = '0';
+
+                requestAnimationFrame(() => {
+                    animateElementHeight(bodyEl, 0, () => {
+                        bodyEl.classList.add('is-collapsed');
+                    });
+                });
+                showToast('تم طي خانة الجمل بسلاسة');
+            } else {
+                btnEl.setAttribute('aria-expanded', 'true');
+                chevronEl.classList.remove('rotated');
+                textBtnEl.textContent = 'طي الخانة ▲';
+                bodyEl.classList.remove('is-collapsed');
+                bodyEl.style.maxHeight = '0px';
+                bodyEl.style.opacity = '0';
+
+                requestAnimationFrame(() => {
+                    const fullH = bodyEl.scrollHeight + 24;
+                    bodyEl.style.opacity = '1';
+                    animateElementHeight(bodyEl, fullH, () => {
+                        bodyEl.style.maxHeight = 'none';
+                    });
+                });
+                showToast('تم فتح خانة الجمل');
+            }
+        }
+
+        function refreshCollapsibleHeight() {
+            const bodyEl = document.getElementById('sentences-collapsible-body');
+            if (!bodyEl || isSentencesCollapsed) return;
+            bodyEl.style.maxHeight = 'none';
+        }
+
+        function initJsAnimations() {
+            window.addEventListener('scroll', () => {
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+                const bar = document.getElementById('scroll-progress-bar');
+                if (bar) bar.style.width = `${pct}%`;
+            }, { passive: true });
+
+            if ('IntersectionObserver' in window) {
+                revealObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const delay = parseInt(entry.target.dataset.delay || '0', 10);
+                            setTimeout(() => {
+                                entry.target.classList.add('is-visible');
+                            }, delay);
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+            }
+
+            observeAllRevealElements();
+        }
+
+        function observeAllRevealElements() {
+            const elements = document.querySelectorAll('.js-reveal:not(.is-visible)');
+            elements.forEach((el) => {
+                if (revealObserver) {
+                    revealObserver.observe(el);
+                } else {
+                    el.classList.add('is-visible');
+                }
+            });
+        }
+
+        function attachCardInteractiveEffects(cardEl) {
+            cardEl.addEventListener('mousemove', (e) => {
+                const rect = cardEl.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                cardEl.style.setProperty('--mouse-x', `${x}px`);
+                cardEl.style.setProperty('--mouse-y', `${y}px`);
+
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -1.4;
+                const rotateY = ((x - centerX) / centerX) * 1.4;
+                cardEl.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-3px)`;
+            });
+
+            cardEl.addEventListener('mouseleave', () => {
+                cardEl.style.transform = '';
+            });
+
+            cardEl.addEventListener('click', (e) => {
+                if (e.target.closest('button') || e.target.closest('.vocab-word-en')) return;
+                document.querySelectorAll('.sentence-card.spotlight-lit').forEach(c => c.classList.remove('spotlight-lit'));
+                cardEl.classList.add('spotlight-lit');
+            });
+        }
+
+        function toggleSpotlightMode() {
+            isSpotlightMode = !isSpotlightMode;
+            const btn = document.getElementById('toggle-spotlight-btn');
+            const label = document.getElementById('spotlight-toggle-label');
+            const secHeading = document.getElementById('sentences-heading-wrapper');
+
+            if (isSpotlightMode) {
+                if (isSentencesCollapsed) toggleSentencesCollapse(false);
+                document.body.classList.add('spotlight-mode-active');
+                btn.classList.remove('bg-amber-100', 'text-amber-950');
+                btn.classList.add('bg-amber-400', 'text-slate-950', 'ring-2', 'ring-amber-300');
+                label.textContent = 'إيقاف الإضاءة';
+                if (secHeading) secHeading.classList.replace('text-lapis', 'text-amber-300');
+
+                const firstCard = document.getElementById('sentence-card-0');
+                if (firstCard) firstCard.classList.add('spotlight-lit');
+                showToast('تم تفعيل وضع التركيز الضوئي: مرر الفأرة أو اضغط على أي جملة لإضاءتها 🔦');
+            } else {
+                document.body.classList.remove('spotlight-mode-active');
+                btn.classList.add('bg-amber-100', 'text-amber-950');
+                btn.classList.remove('bg-amber-400', 'text-slate-950', 'ring-2', 'ring-amber-300');
+                label.textContent = 'إضاءة المقال (التركيز)';
+                if (secHeading) secHeading.classList.replace('text-amber-300', 'text-lapis');
+                document.querySelectorAll('.sentence-card.spotlight-lit').forEach(c => c.classList.remove('spotlight-lit'));
+            }
+        }
+
+        // =========================================================================
+        // 5. STORAGE MANAGEMENT
+        // =========================================================================
+        function loadProgressForCurrentEssay() {
+            memorizedSet = new Set();
+            try {
+                const saved = localStorage.getItem(currentStorageKey);
+                if (saved) memorizedSet = new Set(JSON.parse(saved));
+            } catch (e) {}
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(currentStorageKey, JSON.stringify([...memorizedSet]));
+            } catch (e) {}
+        }
+
+        // =========================================================================
+        // 6. DUAL-ENGINE ROBUST ENGLISH PRONUNCIATION SYSTEM
+        // =========================================================================
+        function loadEnglishVoices() {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                const voices = window.speechSynthesis.getVoices();
+                if (!voices || !voices.length) return;
+                preferredEnglishVoice =
+                    voices.find(v => v.lang && v.lang.toLowerCase().includes('en-us') && v.name.includes('Google')) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().includes('en-gb') && v.name.includes('Google')) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
+                    voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+                    null;
+            } catch (e) {
+                preferredEnglishVoice = null;
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            loadEnglishVoices();
+            window.speechSynthesis.onvoiceschanged = loadEnglishVoices;
+        }
+
+        let audioUnlocked = false;
+        function unlockAudioOnFirstGesture() {
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = new AudioCtx();
+                    if (ctx.state === 'suspended') ctx.resume();
+                }
+            } catch (e) {}
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.getVoices(); } catch (e) {}
+            }
+        }
+        document.addEventListener('pointerdown', unlockAudioOnFirstGesture, { once: true });
+
+        function clearActiveSpeakingStyles() {
+            document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
+            document.querySelectorAll('.card-playing').forEach(el => el.classList.remove('card-playing'));
+            document.querySelectorAll('.is-playing').forEach(el => el.classList.remove('is-playing'));
+        }
+
+        function stopAllAudioPlayback() {
+            speechPlaybackId++;
+            if (speechWatchdogTimer) {
+                clearTimeout(speechWatchdogTimer);
+                speechWatchdogTimer = null;
+            }
+            if (activeCloudAudio) {
+                try {
+                    activeCloudAudio.pause();
+                    activeCloudAudio.src = '';
+                } catch (e) {}
+                activeCloudAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            window.__currentUtterance = null;
+        }
+
+        function splitTextIntoChunks(text, maxLen = 170) {
+            if (text.length <= maxLen) return [text];
+            const parts = text.match(/[^,;:.!?]+[,;:.!?]*/g) || [text];
+            const chunks = [];
+            let current = '';
+            for (const part of parts) {
+                if ((current + part).length > maxLen && current.trim()) {
+                    chunks.push(current.trim());
+                    current = part;
+                } else {
+                    current += part;
+                }
+            }
+            if (current.trim()) chunks.push(current.trim());
+            return chunks;
+        }
+
+        function playViaCloudTTS(text, rate, playbackId, options = {}) {
+            const chunks = splitTextIntoChunks(text, 170);
+            let chunkIdx = 0;
+            let started = false;
+
+            function playNextChunk() {
+                if (playbackId !== speechPlaybackId) return;
+                if (chunkIdx >= chunks.length) {
+                    clearActiveSpeakingStyles();
+                    if (options.onEnd) options.onEnd();
+                    return;
+                }
+
+                const chunkText = chunks[chunkIdx];
+                const encoded = encodeURIComponent(chunkText);
+                const endpoints = [
+                    `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encoded}`,
+                    `https://dict.youdao.com/dictvoice?audio=${encoded}&type=2`
+                ];
+
+                let endpointIdx = 0;
+
+                function tryEndpoint() {
+                    if (playbackId !== speechPlaybackId) return;
+                    if (endpointIdx >= endpoints.length) {
+                        clearActiveSpeakingStyles();
+                        showToast('تعذر الاتصال بخدمة الصوت السحابية، تأكد من اتصال الإنترنت.');
+                        if (options.onEnd) options.onEnd();
+                        return;
+                    }
+
+                    const audio = new Audio(endpoints[endpointIdx]);
+                    audio.playbackRate = rate;
+                    activeCloudAudio = audio;
+
+                    audio.onplay = () => {
+                        if (playbackId !== speechPlaybackId) {
+                            audio.pause();
+                            return;
+                        }
+                        if (!started) {
+                            started = true;
+                            if (options.onStart) options.onStart();
+                        }
+                    };
+
+                    audio.onended = () => {
+                        if (playbackId !== speechPlaybackId) return;
+                        chunkIdx++;
+                        playNextChunk();
+                    };
+
+                    audio.onerror = () => {
+                        if (playbackId !== speechPlaybackId) return;
+                        endpointIdx++;
+                        tryEndpoint();
+                    };
+
+                    const playPromise = audio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            if (playbackId !== speechPlaybackId) return;
+                            endpointIdx++;
+                            tryEndpoint();
+                        });
+                    }
+                }
+
+                tryEndpoint();
+            }
+
+            playNextChunk();
+        }
+
+        function speakText(text, options = {}) {
+            unlockAudioOnFirstGesture();
+            stopAllAudioPlayback();
+            clearActiveSpeakingStyles();
+
+            const currentId = ++speechPlaybackId;
+            const rate = options.rate || speechRate;
+
+            if (audioEngineMode === 'cloud' || !('speechSynthesis' in window)) {
+                playViaCloudTTS(text, rate, currentId, options);
+                return;
+            }
+
+            setTimeout(() => {
+                if (currentId !== speechPlaybackId) return;
+
+                try {
+                    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    window.__currentUtterance = utterance;
+                    utterance.lang = 'en-US';
+                    if (preferredEnglishVoice) utterance.voice = preferredEnglishVoice;
+                    utterance.rate = rate;
+                    utterance.pitch = 1.0;
+
+                    let hasStarted = false;
+
+                    if (audioEngineMode === 'auto') {
+                        speechWatchdogTimer = setTimeout(() => {
+                            if (!hasStarted && currentId === speechPlaybackId) {
+                                try { window.speechSynthesis.cancel(); } catch (e) {}
+                                audioEngineMode = 'cloud';
+                                updateEngineButtonUI();
+                                playViaCloudTTS(text, rate, currentId, options);
+                            }
+                        }, 650);
+                    }
+
+                    utterance.onstart = () => {
+                        if (currentId !== speechPlaybackId) return;
+                        hasStarted = true;
+                        if (speechWatchdogTimer) {
+                            clearTimeout(speechWatchdogTimer);
+                            speechWatchdogTimer = null;
+                        }
+                        if (options.onStart) options.onStart();
+                    };
+
+                    utterance.onend = () => {
+                        if (currentId !== speechPlaybackId) return;
+                        if (speechWatchdogTimer) {
+                            clearTimeout(speechWatchdogTimer);
+                            speechWatchdogTimer = null;
+                        }
+                        window.__currentUtterance = null;
+                        clearActiveSpeakingStyles();
+                        if (options.onEnd) options.onEnd();
+                    };
+
+                    utterance.onerror = () => {
+                        if (currentId !== speechPlaybackId) return;
+                        if (speechWatchdogTimer) {
+                            clearTimeout(speechWatchdogTimer);
+                            speechWatchdogTimer = null;
+                        }
+                        window.__currentUtterance = null;
+                        if (!hasStarted && audioEngineMode === 'auto') {
+                            audioEngineMode = 'cloud';
+                            updateEngineButtonUI();
+                            playViaCloudTTS(text, rate, currentId, options);
+                        } else {
+                            clearActiveSpeakingStyles();
+                            if (options.onEnd) options.onEnd();
+                        }
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    if (currentId === speechPlaybackId) {
+                        playViaCloudTTS(text, rate, currentId, options);
+                    }
+                }
+            }, 50);
+        }
+
+        function updateEngineButtonUI() {
+            const label = document.getElementById('engine-label');
+            if (!label) return;
+            if (audioEngineMode === 'auto') label.textContent = 'الصوت: تلقائي ذكي';
+            else if (audioEngineMode === 'cloud') label.textContent = 'الصوت: سحابي (مضمون)';
+            else label.textContent = 'الصوت: محرك المتصفح';
+        }
+
+        function cycleAudioEngineAndTest() {
+            if (isPlayingAll) stopPlayAllEssay();
+            if (audioEngineMode === 'auto') audioEngineMode = 'cloud';
+            else if (audioEngineMode === 'cloud') audioEngineMode = 'browser';
+            else audioEngineMode = 'auto';
+            updateEngineButtonUI();
+
+            const modeName =
+                audioEngineMode === 'cloud'
+                    ? 'المحرك السحابي (مضمون العمل دائماً)'
+                    : audioEngineMode === 'browser'
+                    ? 'محرك المتصفح المحلي'
+                    : 'الوضع التلقائي الذكي';
+
+            showToast(`تم التبديل إلى: ${modeName} — جاري اختبار الصوت...`);
+            speakText('Welcome! Audio pronunciation is working clearly.', { rate: 1.0 });
+        }
+
+        function handleWordClick(event, vocabId, displayWord, element) {
+            event.stopPropagation();
+
+            if (isPlayingAll) stopPlayAllEssay();
+            if (isQuizMode) element.classList.add('revealed');
+
+            const vocabInfo = activeVocabList.find(v =>
+                v.id.toLowerCase() === vocabId.toLowerCase() ||
+                v.word.toLowerCase() === displayWord.toLowerCase()
+            ) || {
+                word: displayWord,
+                pos: 'vocab',
+                ar: ''
+            };
+
+            showWordTooltip(element, displayWord, vocabInfo.pos, vocabInfo.ar);
+
+            speakText(displayWord, {
+                rate: Math.max(0.85, speechRate),
+                onStart: () => element.classList.add('speaking-active'),
+                onEnd: () => element.classList.remove('speaking-active')
+            });
+        }
+
+        function playSentence(sentenceIndex) {
+            if (isPlayingAll) stopPlayAllEssay();
+            if (isSentencesCollapsed) toggleSentencesCollapse(false);
+
+            const sentence = activeSentencesData[sentenceIndex];
+            if (!sentence) return;
+            const cardEl = document.getElementById(`sentence-card-${sentenceIndex}`);
+            const btnEl = document.getElementById(`sentence-btn-${sentenceIndex}`);
+
+            document.querySelectorAll('.sentence-card.spotlight-lit').forEach(c => c.classList.remove('spotlight-lit'));
+            if (cardEl) cardEl.classList.add('spotlight-lit');
+
+            speakText(sentence.plainEn, {
+                rate: speechRate,
+                onStart: () => {
+                    if (cardEl) cardEl.classList.add('card-playing');
+                    if (btnEl) btnEl.classList.add('is-playing');
+                },
+                onEnd: () => {
+                    if (cardEl) cardEl.classList.remove('card-playing');
+                    if (btnEl) btnEl.classList.remove('is-playing');
+                }
+            });
+        }
+
+        function togglePlayAllEssay() {
+            if (isPlayingAll) {
+                stopPlayAllEssay();
+                return;
+            }
+            if (isSentencesCollapsed) toggleSentencesCollapse(false);
+            isPlayingAll = true;
+            currentPlayAllIndex = 0;
+            updatePlayAllButtonUI(true);
+            playNextInSequence();
+        }
+
+        function playNextInSequence() {
+            if (!isPlayingAll || currentPlayAllIndex >= activeSentencesData.length) {
+                stopPlayAllEssay();
+                return;
+            }
+
+            const idx = currentPlayAllIndex;
+            const sentence = activeSentencesData[idx];
+            const cardEl = document.getElementById(`sentence-card-${idx}`);
+            const btnEl = document.getElementById(`sentence-btn-${idx}`);
+
+            document.querySelectorAll('.sentence-card.spotlight-lit').forEach(c => c.classList.remove('spotlight-lit'));
+            if (cardEl) {
+                cardEl.classList.add('spotlight-lit');
+                cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            speakText(sentence.plainEn, {
+                rate: speechRate,
+                onStart: () => {
+                    if (cardEl) cardEl.classList.add('card-playing');
+                    if (btnEl) btnEl.classList.add('is-playing');
+                },
+                onEnd: () => {
+                    if (cardEl) cardEl.classList.remove('card-playing');
+                    if (btnEl) btnEl.classList.remove('is-playing');
+                    if (isPlayingAll) {
+                        currentPlayAllIndex++;
+                        setTimeout(playNextInSequence, 320);
+                    }
+                }
+            });
+        }
+
+        function stopPlayAllEssay() {
+            isPlayingAll = false;
+            stopAllAudioPlayback();
+            clearActiveSpeakingStyles();
+            updatePlayAllButtonUI(false);
+        }
+
+        function updatePlayAllButtonUI(playing) {
+            const btn = document.getElementById('play-all-btn');
+            const label = document.getElementById('play-all-label');
+            const icon = document.getElementById('play-all-icon');
+
+            if (playing) {
+                btn.classList.remove('bg-royalGold', 'hover:bg-amber-700');
+                btn.classList.add('bg-red-600', 'hover:bg-red-700');
+                label.textContent = 'إيقاف القراءة';
+                icon.innerHTML = '<rect x="6" y="6" width="12" height="12"/>';
+            } else {
+                btn.classList.add('bg-royalGold', 'hover:bg-amber-700');
+                btn.classList.remove('bg-red-600', 'hover:bg-red-700');
+                label.textContent = 'استماع للمقال بالكامل';
+                icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            }
+        }
+
+        // =========================================================================
+        // 7. TOOLTIP, TOAST & TOOLBAR MODES
+        // =========================================================================
+        let tooltipTimeout = null;
+
+        function showWordTooltip(targetEl, word, pos, ar) {
+            const tooltip = document.getElementById('word-tooltip');
+            document.getElementById('tooltip-en').textContent = word;
+            document.getElementById('tooltip-pos').textContent = pos ? `(${pos})` : '';
+            document.getElementById('tooltip-ar').textContent = ar;
+
+            const rect = targetEl.getBoundingClientRect();
+            const tooltipWidth = 175;
+            let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+            left = Math.max(12, Math.min(window.innerWidth - tooltipWidth - 12, left));
+
+            let top = rect.top - 76;
+            if (top < 10) top = rect.bottom + 10;
+
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+            tooltip.classList.remove('opacity-0', 'scale-95');
+            tooltip.classList.add('opacity-100', 'scale-100');
+
+            clearTimeout(tooltipTimeout);
+            tooltipTimeout = setTimeout(() => {
+                tooltip.classList.add('opacity-0', 'scale-95');
+                tooltip.classList.remove('opacity-100', 'scale-100');
+            }, 2400);
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        function toggleSpeechRate() {
+            speechRate = speechRate === 1.0 ? 0.75 : 1.0;
+            document.getElementById('speed-label').textContent = speechRate === 1.0 ? '1.0x' : '0.75x (بطيء)';
+            showToast(speechRate === 0.75 ? 'تم تفعيل النطق البطيء (0.75x) لتسهيل الاستماع' : 'تمت العودة للسرعة الطبيعية (1.0x)');
+        }
+
+        function toggleArabicVisibility() {
+            isArabicHidden = !isArabicHidden;
+            const main = document.getElementById('main-container');
+            const label = document.getElementById('arabic-toggle-label');
+            const icon = document.getElementById('arabic-eye-icon');
+
+            if (isArabicHidden) {
+                main.classList.add('hide-arabic');
+                label.textContent = 'إظهار الترجمة';
+                icon.textContent = '🙈';
+            } else {
+                main.classList.remove('hide-arabic');
+                label.textContent = 'إخفاء الترجمة';
+                icon.textContent = '👁️';
+            }
+            setTimeout(refreshCollapsibleHeight, 380);
+        }
+
+        function toggleQuizMode() {
+            isQuizMode = !isQuizMode;
+            const container = document.getElementById('sentences-container');
+            const label = document.getElementById('quiz-toggle-label');
+            const btn = document.getElementById('toggle-quiz-btn');
+
+            document.querySelectorAll('.vocab-word-en.revealed').forEach(el => el.classList.remove('revealed'));
+
+            if (isQuizMode) {
+                if (isSentencesCollapsed) toggleSentencesCollapse(false);
+                container.classList.add('quiz-blur');
+                label.textContent = 'إنهاء وضع الاختبار';
+                btn.classList.add('ring-2', 'ring-amber-400');
+                showToast('وضع الاختبار مُفعّل: حاول تخمين الكلمات المظللة أو اضغط عليها لكشفها ونطقها!');
+            } else {
+                container.classList.remove('quiz-blur');
+                label.textContent = 'وضع الاختبار (تعتيم)';
+                btn.classList.remove('ring-2', 'ring-amber-400');
+            }
+        }
+
+        // =========================================================================
+        // 8. RENDER SENTENCE CARDS & INTERACTIVE VOCABULARY BANK
+        // =========================================================================
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function escapeJsSingleQuote(str) {
+            return String(str || '').replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function parseEnglishSentence(template) {
+            const safe = escapeHtml(template);
+            return safe.replace(/\{\{([^|]+)\|([^}]+)\}\}/g, (match, id, display) => {
+                const safeId = escapeJsSingleQuote(id);
+                const safeDisplay = escapeJsSingleQuote(display);
+                return `<span class="vocab-word-en" onclick="handleWordClick(event, '${safeId}', '${safeDisplay}', this)" title="اضغط لسماع النطق">${display}</span>`;
+            });
+        }
+
+        function parseArabicSentence(template) {
+            const safe = escapeHtml(template);
+            return safe.replace(/\[\[([^\]]+)\]\]/g, (match, word) => {
+                return `<span class="vocab-word-ar">${word}</span>`;
+            });
+        }
+
+        function renderSentences() {
+            const container = document.getElementById('sentences-container');
+            container.innerHTML = '';
+
+            activeSentencesData.forEach((item, index) => {
+                const card = document.createElement('article');
+                card.id = `sentence-card-${index}`;
+                card.className = 'sentence-card js-reveal bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-amber-900/15';
+                card.dataset.delay = String(index * 85);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-3 mb-3 pb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-xl bg-lapis text-amber-300 font-bold text-sm flex items-center justify-center shadow-sm">
+                                ${item.num}
+                            </span>
+                            <span class="text-xs font-bold text-slate-400">الجملة رقم ${item.num}</span>
+                        </div>
+
+                        <button type="button" id="sentence-btn-${index}" onclick="playSentence(${index})" class="inline-flex items-center gap-2 bg-sandstone hover:bg-amber-100 text-lapis font-bold text-xs px-3.5 py-2 rounded-xl border border-amber-900/10 transition-all cursor-pointer">
+                            <div class="sound-bars text-royalGold">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                            <span>استمع للجملة</span>
+                        </button>
+                    </div>
+
+                    <div dir="ltr" class="font-english text-left text-base sm:text-lg leading-loose text-slate-800 font-medium">
+                        ${parseEnglishSentence(item.enTemplate)}
+                    </div>
+
+                    <div class="arabic-translation-box mt-3.5 pt-3 border-t border-dashed border-slate-200">
+                        <p dir="rtl" class="font-arabic text-right text-base sm:text-[17px] leading-relaxed text-slate-700">
+                            ${parseArabicSentence(item.arTemplate)}
+                        </p>
+                    </div>
+                `;
+
+                attachCardInteractiveEffects(card);
+                container.appendChild(card);
+            });
+
+            observeAllRevealElements();
+            refreshCollapsibleHeight();
+        }
+
+        function renderVocabBank() {
+            const grid = document.getElementById('vocab-bank-grid');
+            const searchQuery = document.getElementById('vocab-search').value.trim().toLowerCase();
+            const filterVal = document.getElementById('vocab-filter').value;
+
+            grid.innerHTML = '';
+
+            const filtered = activeVocabList.filter(item => {
+                const matchesSearch =
+                    item.word.toLowerCase().includes(searchQuery) ||
+                    item.id.toLowerCase().includes(searchQuery) ||
+                    item.ar.includes(searchQuery);
+
+                const isMem = memorizedSet.has(item.id);
+                if (filterVal === 'memorized' && !isMem) return false;
+                if (filterVal === 'unmemorized' && isMem) return false;
+                if (['n', 'v', 'adj', 'adv', 'prep'].includes(filterVal) && item.pos !== filterVal) return false;
+
+                return matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-8 text-slate-400 text-sm">
+                        لا توجد كلمات مطابقة لبحثك حالياً.
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((item, idx) => {
+                const isMem = memorizedSet.has(item.id);
+                const safeSpeakWord = escapeJsSingleQuote(item.id);
+                const safeItemId = escapeJsSingleQuote(item.id);
+
+                const card = document.createElement('div');
+                card.className = `js-reveal flex items-center justify-between p-3.5 rounded-2xl border transition-all hover:-translate-y-0.5 hover:shadow-md ${
+                    isMem
+                        ? 'bg-emerald-50/70 border-emerald-300/80'
+                        : 'bg-papyrus/70 hover:bg-amber-50/70 border-slate-200'
+                }`;
+                card.dataset.delay = String(Math.min(idx * 22, 420));
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" onclick="speakBankWord('${safeSpeakWord}', this)" class="w-9 h-9 rounded-xl bg-white hover:bg-royalGold hover:text-white text-royalGold border border-amber-200 flex items-center justify-center shrink-0 shadow-sm transition-all cursor-pointer" title="استمع للنطق">
+                            🔊
+                        </button>
+                        <div class="min-w-0">
+                            <div dir="ltr" class="flex items-center gap-1.5 justify-end">
+                                <span class="text-[11px] font-english text-slate-400 font-semibold">(${escapeHtml(item.pos)})</span>
+                                <span class="font-english font-bold text-lapis text-sm sm:text-base truncate">${escapeHtml(item.word)}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm font-bold text-amber-800 mt-0.5 truncate">
+                                ${escapeHtml(item.ar)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center gap-1.5 cursor-pointer select-none shrink-0 mr-2" title="تحديد كمحفوظة">
+                        <input type="checkbox" ${isMem ? 'checked' : ''} onchange="toggleMemorized('${safeItemId}')" class="w-5 h-5 accent-emerald-600 rounded cursor-pointer">
+                    </label>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            observeAllRevealElements();
+        }
+
+        function speakBankWord(word, btnEl) {
+            speakText(word, {
+                rate: Math.max(0.85, speechRate),
+                onStart: () => btnEl.classList.add('speaking-active'),
+                onEnd: () => btnEl.classList.remove('speaking-active')
+            });
+        }
+
+        function toggleMemorized(wordId) {
+            if (memorizedSet.has(wordId)) memorizedSet.delete(wordId);
+            else memorizedSet.add(wordId);
+
+            saveProgress();
+            updateProgressUI();
+            renderVocabBank();
+
+            if (memorizedSet.size === activeVocabList.length && activeVocabList.length > 0) {
+                const modal = document.getElementById('celebration-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function updateProgressUI() {
+            const total = activeVocabList.length;
+            const count = memorizedSet.size;
+            const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
+            document.getElementById('progress-text').textContent = `${count} / ${total} Memorized`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            const sub = document.getElementById('progress-subtext');
+            if (count === 0) sub.textContent = 'حدد الكلمات التي حفظتها من البنك بالأسفل';
+            else if (count < total) sub.textContent = `أنجزت ${pct}% — استمر، تبقى ${total - count} كلمة!`;
+            else sub.textContent = 'ممتاز! أتممت حفظ جميع الكلمات 🎉';
+        }
+
+        function filterVocabBank() {
+            renderVocabBank();
+        }
+
+        function closeCelebrationModal() {
+            const modal = document.getElementById('celebration-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // =========================================================================
+        // 8B. JAVASCRIPT MOTION CONTROLLER FOR ULTRA-SHINY GOLD AUTHOR BADGE
+        // =========================================================================
+        const GoldBadgeMotionController = (() => {
+            let badgeEl = null;
+            let sheenEl = null;
+            let sparkleEl = null;
+            let rafId = null;
+
+            let pointerNormX = 0;
+            let pointerNormY = 0;
+            let currentTiltX = 0;
+            let currentTiltY = 0;
+            let isHovered = false;
+
+            function onPointerMove(e) {
+                if (!badgeEl) return;
+                const rect = badgeEl.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                const relX = (e.clientX - rect.left) / rect.width - 0.5;
+                const relY = (e.clientY - rect.top) / rect.height - 0.5;
+                pointerNormX = Math.max(-0.5, Math.min(0.5, relX)) * 2;
+                pointerNormY = Math.max(-0.5, Math.min(0.5, relY)) * 2;
+            }
+
+            function onPointerEnter() {
+                isHovered = true;
+            }
+
+            function onPointerLeave() {
+                isHovered = false;
+                pointerNormX = 0;
+                pointerNormY = 0;
+            }
+
+            function animateFrame(now) {
+                const t = now * 0.001;
+
+                // Smooth levitation & gentle rhythmic golden sway driven by JS
+                const floatY = Math.sin(t * 2.1) * 2.4;
+                const subtleRoll = Math.sin(t * 1.45) * 1.1;
+
+                // Smoothly interpolate interactive tilt toward cursor when hovered
+                const targetTiltY = isHovered ? pointerNormX * 9 : Math.cos(t * 1.7) * 2.2;
+                const targetTiltX = isHovered ? -pointerNormY * 7 : Math.sin(t * 1.9) * 1.6;
+                currentTiltX += (targetTiltX - currentTiltX) * 0.14;
+                currentTiltY += (targetTiltY - currentTiltY) * 0.14;
+
+                // Dynamic metallic gradient position shift
+                const bgPosX = 50 + Math.sin(t * 1.25) * 38 + (isHovered ? pointerNormX * 18 : 0);
+                const bgPosY = 50 + Math.cos(t * 1.05) * 28;
+                badgeEl.style.backgroundPosition = `${bgPosX.toFixed(1)}% ${bgPosY.toFixed(1)}%`;
+
+                // Apply GPU-accelerated 3D floating motion
+                const scaleFactor = isHovered ? 1.04 : 1 + Math.sin(t * 2.6) * 0.012;
+                badgeEl.style.transform =
+                    `perspective(500px) translate3d(0, ${floatY.toFixed(2)}px, 0) ` +
+                    `rotateX(${currentTiltX.toFixed(2)}deg) rotateY(${currentTiltY.toFixed(2)}deg) ` +
+                    `rotateZ(${subtleRoll.toFixed(2)}deg) scale(${scaleFactor.toFixed(4)})`;
+
+                // Pulsing golden aura shadow
+                const glowAlpha = (0.42 + Math.sin(t * 3.1) * 0.16 + (isHovered ? 0.22 : 0)).toFixed(2);
+                const glowBlur = isHovered ? 26 : Math.round(18 + Math.sin(t * 3.1) * 5);
+                badgeEl.style.boxShadow =
+                    `0 6px ${glowBlur}px -2px rgba(245, 158, 11, ${glowAlpha}), ` +
+                    `0 0 ${isHovered ? 16 : 9}px rgba(254, 240, 138, ${isHovered ? 0.55 : 0.28}), ` +
+                    `inset 0 1px 1px rgba(255, 255, 255, 0.85), ` +
+                    `inset 0 -1px 2px rgba(120, 53, 15, 0.65)`;
+
+                // Sweeping metallic specular sheen across the rectangle every ~2.6s
+                if (sheenEl) {
+                    const cyclePeriod = isHovered ? 1.55 : 2.65;
+                    const phase = (t % cyclePeriod) / cyclePeriod;
+                    const sweepProgress = phase < 0.72 ? phase / 0.72 : 1.0;
+                    const sheenX = -260 + sweepProgress * 580;
+                    const sheenAlpha = phase < 0.72 ? Math.sin(sweepProgress * Math.PI) * 0.95 : 0;
+                    sheenEl.style.opacity = sheenAlpha.toFixed(3);
+                    sheenEl.style.transform = `skewX(-24deg) translate3d(${sheenX.toFixed(1)}%, 0, 0)`;
+                }
+
+                // Twinkling golden sparkle indicator
+                if (sparkleEl) {
+                    const pulse = 0.78 + Math.sin(t * 4.6) * 0.28 + (isHovered ? 0.2 : 0);
+                    const sparkleAngle = Math.sin(t * 2.5) * 35;
+                    sparkleEl.style.transform = `scale(${pulse.toFixed(3)}) rotate(${sparkleAngle.toFixed(1)}deg)`;
+                    sparkleEl.style.opacity = String(Math.min(1, 0.72 + Math.sin(t * 4.6) * 0.28));
+                }
+
+                rafId = requestAnimationFrame(animateFrame);
+            }
+
+            function init() {
+                badgeEl = document.getElementById('gold-author-badge');
+                sheenEl = document.getElementById('gold-sheen-bar');
+                sparkleEl = document.getElementById('gold-sparkle-dot');
+                if (!badgeEl) return;
+
+                badgeEl.addEventListener('pointermove', onPointerMove, { passive: true });
+                badgeEl.addEventListener('pointerenter', onPointerEnter, { passive: true });
+                badgeEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+                rafId = requestAnimationFrame(animateFrame);
+            }
+
+            return { init };
+        })();
+
+        // =========================================================================
+        // 9. DRAGGABLE FLOATING CIRCLE & JS-ANIMATED CLOUD POPOVER MENU
+        // =========================================================================
+        const CloudMenuController = (() => {
+            let fabBtn = null;
+            let cloudEl = null;
+            let bubble1 = null;
+            let bubble2 = null;
+            let cloudItems = [];
+
+            let isOpen = false;
+            let isPointerDown = false;
+            let isDragging = false;
+            let activePointerId = null;
+
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let fabStartLeft = 0;
+            let fabStartTop = 0;
+
+            let currentLeft = 20;
+            let currentTop = 175;
+            let cloudAnimId = 0;
+            let currentRaf = null;
+            let currentCloudScale = 0.4;
+            let currentCloudOpacity = 0;
+
+            const FAB_SIZE = 58;
+            const EDGE_MARGIN = 12;
+            const DRAG_THRESHOLD = 6;
+            const POS_STORAGE_KEY = 'food_waste_vocab_fab_pos_v1';
+
+            function clampPosition(left, top) {
+                const maxLeft = Math.max(EDGE_MARGIN, window.innerWidth - FAB_SIZE - EDGE_MARGIN);
+                const maxTop = Math.max(EDGE_MARGIN, window.innerHeight - FAB_SIZE - EDGE_MARGIN);
+                return {
+                    left: Math.min(maxLeft, Math.max(EDGE_MARGIN, left)),
+                    top: Math.min(maxTop, Math.max(EDGE_MARGIN, top))
+                };
+            }
+
+            function applyFabPosition(left, top) {
+                const clamped = clampPosition(left, top);
+                currentLeft = clamped.left;
+                currentTop = clamped.top;
+                fabBtn.style.left = `${currentLeft}px`;
+                fabBtn.style.top = `${currentTop}px`;
+                if (isOpen) {
+                    positionCloudRelativeToFab();
+                }
+            }
+
+            function loadSavedPosition() {
+                let defaultLeft = 20;
+                let defaultTop = Math.min(window.innerHeight - 100, 175);
+                try {
+                    const saved = localStorage.getItem(POS_STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (typeof parsed.left === 'number' && typeof parsed.top === 'number') {
+                            defaultLeft = parsed.left;
+                            defaultTop = parsed.top;
+                        }
+                    }
+                } catch (e) {}
+                applyFabPosition(defaultLeft, defaultTop);
+            }
+
+            function savePosition() {
+                try {
+                    localStorage.setItem(POS_STORAGE_KEY, JSON.stringify({
+                        left: Math.round(currentLeft),
+                        top: Math.round(currentTop)
+                    }));
+                } catch (e) {}
+            }
+
+            function positionCloudRelativeToFab() {
+                const wasHidden = cloudEl.style.display === 'none' || !cloudEl.style.display;
+                if (wasHidden) {
+                    cloudEl.style.visibility = 'hidden';
+                    cloudEl.style.display = 'block';
+                }
+
+                const cloudW = cloudEl.offsetWidth || Math.min(350, window.innerWidth - 24);
+                const cloudH = cloudEl.offsetHeight || 280;
+
+                const fabCenterX = currentLeft + FAB_SIZE / 2;
+
+                let cloudLeft = fabCenterX - cloudW / 2;
+                cloudLeft = Math.max(EDGE_MARGIN, Math.min(window.innerWidth - cloudW - EDGE_MARGIN, cloudLeft));
+
+                const gap = 22;
+                const spaceBelow = window.innerHeight - (currentTop + FAB_SIZE + gap);
+                const spaceAbove = currentTop - gap;
+
+                let placeBelow = true;
+                let cloudTop = currentTop + FAB_SIZE + gap;
+
+                if (spaceBelow < cloudH && spaceAbove > spaceBelow) {
+                    placeBelow = false;
+                    cloudTop = Math.max(EDGE_MARGIN, currentTop - cloudH - gap);
+                } else {
+                    cloudTop = Math.max(EDGE_MARGIN, Math.min(window.innerHeight - cloudH - EDGE_MARGIN, cloudTop));
+                }
+
+                cloudEl.style.left = `${Math.round(cloudLeft)}px`;
+                cloudEl.style.top = `${Math.round(cloudTop)}px`;
+
+                const originX = Math.max(24, Math.min(cloudW - 24, fabCenterX - cloudLeft));
+                const originY = placeBelow ? 0 : cloudH;
+                cloudEl.style.transformOrigin = `${Math.round(originX)}px ${Math.round(originY)}px`;
+
+                const bubbleOffsetX = Math.max(26, Math.min(cloudW - 42, fabCenterX - cloudLeft - 8));
+                if (placeBelow) {
+                    bubble1.style.left = `${Math.round(bubbleOffsetX)}px`;
+                    bubble1.style.top = '-13px';
+                    bubble1.style.bottom = 'auto';
+
+                    bubble2.style.left = `${Math.round(bubbleOffsetX + 4)}px`;
+                    bubble2.style.top = '-23px';
+                    bubble2.style.bottom = 'auto';
+                } else {
+                    bubble1.style.left = `${Math.round(bubbleOffsetX)}px`;
+                    bubble1.style.bottom = '-13px';
+                    bubble1.style.top = 'auto';
+
+                    bubble2.style.left = `${Math.round(bubbleOffsetX + 4)}px`;
+                    bubble2.style.bottom = '-23px';
+                    bubble2.style.top = 'auto';
+                }
+
+                if (wasHidden) {
+                    cloudEl.style.display = 'none';
+                    cloudEl.style.visibility = 'visible';
+                }
+            }
+
+            function cancelCurrentAnim() {
+                cloudAnimId++;
+                if (currentRaf) {
+                    cancelAnimationFrame(currentRaf);
+                    currentRaf = null;
+                }
+            }
+
+            function openCloud() {
+                if (isOpen) return;
+                cancelCurrentAnim();
+                const token = cloudAnimId;
+
+                isOpen = true;
+                fabBtn.classList.add('is-open');
+                fabBtn.setAttribute('aria-expanded', 'true');
+                fabBtn.style.transform = 'translate3d(0, 0, 0) scale(1.06)';
+
+                positionCloudRelativeToFab();
+                cloudEl.style.display = 'block';
+                cloudEl.classList.add('is-open');
+
+                cloudItems.forEach((btn) => {
+                    btn.style.opacity = '0';
+                    btn.style.transform = 'translate3d(0, 10px, 0) scale(0.94)';
+                });
+                bubble1.style.opacity = '0';
+                bubble1.style.transform = 'scale(0.4)';
+                bubble2.style.opacity = '0';
+                bubble2.style.transform = 'scale(0.4)';
+
+                const startScale = currentCloudScale < 0.45 ? 0.55 : currentCloudScale;
+                const startOpacity = currentCloudOpacity;
+                const duration = 260;
+                const startTime = performance.now();
+
+                function easeOutBack(t) {
+                    const c1 = 1.45;
+                    const c3 = c1 + 1;
+                    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+                }
+
+                function step(now) {
+                    if (token !== cloudAnimId || !isOpen) return;
+                    const elapsed = now - startTime;
+                    const rawT = Math.min(1, elapsed / duration);
+                    const easedScale = easeOutBack(rawT);
+                    const easedOpacity = Math.min(1, rawT * 1.4);
+
+                    currentCloudScale = startScale + (1 - startScale) * easedScale;
+                    currentCloudOpacity = startOpacity + (1 - startOpacity) * easedOpacity;
+
+                    cloudEl.style.opacity = currentCloudOpacity.toFixed(3);
+                    cloudEl.style.transform = `translate3d(0, 0, 0) scale(${currentCloudScale.toFixed(4)})`;
+
+                    const bScale = Math.min(1, easedScale);
+                    bubble2.style.opacity = easedOpacity.toFixed(3);
+                    bubble2.style.transform = `scale(${bScale.toFixed(3)})`;
+                    bubble1.style.opacity = easedOpacity.toFixed(3);
+                    bubble1.style.transform = `scale(${bScale.toFixed(3)})`;
+
+                    const totalItems = cloudItems.length;
+                    for (let i = 0; i < totalItems; i++) {
+                        const itemDelay = i * 0.08;
+                        const itemT = Math.max(0, Math.min(1, (rawT - itemDelay) / (1 - itemDelay * 0.6)));
+                        const itemEased = 1 - Math.pow(1 - itemT, 3);
+                        const ty = (1 - itemEased) * 10;
+                        const sc = 0.94 + itemEased * 0.06;
+                        cloudItems[i].style.opacity = itemEased.toFixed(3);
+                        cloudItems[i].style.transform = `translate3d(0, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+                    }
+
+                    if (rawT < 1) {
+                        currentRaf = requestAnimationFrame(step);
+                    } else {
+                        currentCloudScale = 1;
+                        currentCloudOpacity = 1;
+                        cloudEl.style.opacity = '1';
+                        cloudEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        bubble1.style.opacity = '1';
+                        bubble1.style.transform = 'scale(1)';
+                        bubble2.style.opacity = '1';
+                        bubble2.style.transform = 'scale(1)';
+                        for (let i = 0; i < totalItems; i++) {
+                            cloudItems[i].style.opacity = '1';
+                            cloudItems[i].style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        }
+                        currentRaf = null;
+                    }
+                }
+
+                currentRaf = requestAnimationFrame(step);
+            }
+
+            function closeCloud() {
+                if (!isOpen) return;
+                cancelCurrentAnim();
+                const token = cloudAnimId;
+
+                isOpen = false;
+                fabBtn.classList.remove('is-open');
+                fabBtn.setAttribute('aria-expanded', 'false');
+                fabBtn.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                cloudEl.classList.remove('is-open');
+
+                const startScale = currentCloudScale || 1;
+                const startOpacity = currentCloudOpacity || 1;
+                const duration = 180;
+                const startTime = performance.now();
+
+                function step(now) {
+                    if (token !== cloudAnimId || isOpen) return;
+                    const rawT = Math.min(1, (now - startTime) / duration);
+                    const eased = rawT * rawT;
+
+                    currentCloudScale = startScale + (0.55 - startScale) * eased;
+                    currentCloudOpacity = startOpacity * (1 - eased);
+
+                    cloudEl.style.opacity = currentCloudOpacity.toFixed(3);
+                    cloudEl.style.transform = `translate3d(0, 0, 0) scale(${currentCloudScale.toFixed(4)})`;
+
+                    if (rawT < 1) {
+                        currentRaf = requestAnimationFrame(step);
+                    } else {
+                        currentCloudScale = 0.55;
+                        currentCloudOpacity = 0;
+                        cloudEl.style.display = 'none';
+                        cloudEl.style.opacity = '0';
+                        currentRaf = null;
+                    }
+                }
+
+                currentRaf = requestAnimationFrame(step);
+            }
+
+            function toggleCloud() {
+                if (isOpen) closeCloud();
+                else openCloud();
+            }
+
+            function onPointerDown(e) {
+                if (e.button !== undefined && e.button !== 0) return;
+                isPointerDown = true;
+                isDragging = false;
+                activePointerId = e.pointerId;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                fabStartLeft = currentLeft;
+                fabStartTop = currentTop;
+                fabBtn.style.transform = `translate3d(0, 0, 0) scale(0.95)`;
+            }
+
+            function onPointerMove(e) {
+                if (!isPointerDown || e.pointerId !== activePointerId) return;
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+
+                if (!isDragging && Math.hypot(dx, dy) > DRAG_THRESHOLD) {
+                    isDragging = true;
+                    try {
+                        fabBtn.setPointerCapture(activePointerId);
+                    } catch (err) {}
+                }
+
+                if (isDragging) {
+                    applyFabPosition(fabStartLeft + dx, fabStartTop + dy);
+                }
+            }
+
+            function onPointerUp(e) {
+                if (!isPointerDown || e.pointerId !== activePointerId) return;
+                isPointerDown = false;
+
+                if (isDragging) {
+                    try {
+                        if (fabBtn.hasPointerCapture(activePointerId)) {
+                            fabBtn.releasePointerCapture(activePointerId);
+                        }
+                    } catch (err) {}
+                    isDragging = false;
+                    activePointerId = null;
+                    fabBtn.style.transform = `translate3d(0, 0, 0) scale(${isOpen ? 1.06 : 1})`;
+                    savePosition();
+                } else {
+                    activePointerId = null;
+                    toggleCloud();
+                }
+            }
+
+            function init() {
+                fabBtn = document.getElementById('floating-fab-btn');
+                cloudEl = document.getElementById('cloud-menu-popover');
+                bubble1 = document.getElementById('cloud-bubble-1');
+                bubble2 = document.getElementById('cloud-bubble-2');
+
+                if (!fabBtn || !cloudEl) return;
+                cloudItems = Array.from(cloudEl.querySelectorAll('.cloud-item-btn'));
+
+                loadSavedPosition();
+
+                fabBtn.addEventListener('pointerdown', onPointerDown);
+                window.addEventListener('pointermove', onPointerMove, { passive: true });
+                window.addEventListener('pointerup', onPointerUp);
+                window.addEventListener('pointercancel', onPointerUp);
+
+                document.addEventListener('pointerdown', (e) => {
+                    if (!isOpen) return;
+                    if (fabBtn.contains(e.target) || cloudEl.contains(e.target)) return;
+                    closeCloud();
+                }, { passive: true });
+
+                window.addEventListener('resize', () => {
+                    applyFabPosition(currentLeft, currentTop);
+                }, { passive: true });
+            }
+
+            return { init, openCloud, closeCloud, toggleCloud };
+        })();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedTitle(DEFAULT_TITLE);
+            loadSavedSectionName(getDefaultSentencesSectionName());
+            loadProgressForCurrentEssay();
+            initJsAnimations();
+            renderSentences();
+            renderVocabBank();
+            updateProgressUI();
+            GoldBadgeMotionController.init();
+            CloudMenuController.init();
+        });
+    </script>
+</body>
+                                                                                                                                                                                                         </html>
